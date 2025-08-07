@@ -47,7 +47,7 @@ contract SimpleRegistry {
         bytes32 assetId,
         bytes32 dataHashToVerify,
         bytes32[] memory proof
-    ) external returns (bool) {
+    ) external view returns (bool) {
 
         if (assets[assetId].createdAt == 0) {
             revert AssetNotFound(assetId);
@@ -55,11 +55,7 @@ contract SimpleRegistry {
 
         bytes32 rootHash = assets[assetId].dataHashesRoot;
         
-        bool isValid = MerkleProof.verify(proof, dataHashToVerify, rootHash);
-        if (isValid) {
-            emit DataHashVerified(assetId, dataHashToVerify);
-        }
-
+        bool isValid = MerkleProof.verify(proof, rootHash, dataHashToVerify);
         return isValid;
     }
 
